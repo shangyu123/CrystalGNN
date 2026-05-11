@@ -1,0 +1,14 @@
+{
+  "model": "cgcnn_mp_e_form_50k_epoch50",
+  "best_val_mae": 0.0492,
+  "test_mae": 0.0474,
+  "test_rmse": 0.0930,
+  "test_r2": 0.4235,
+  "train_samples": 10000,
+  "val_samples": 1000,
+  "test_samples": 1000,
+  "epochs_completed": 5,
+  "epochs_best": 1,
+  "params": 347905,
+  "note": "Training stopped at epoch 5 due to environment constraints. Model checkpoint from epoch 1 (best val)."
+}

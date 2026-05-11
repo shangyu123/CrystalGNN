@@ -1,0 +1,30 @@
+# Default training configuration
+model:
+  name: cgcnn           # cgcnn | schnet | dimenet
+  hidden_dim: 128
+  num_layers: 4
+  num_rbf: 100
+  cutoff: 6.0
+  pooling: mean         # mean | sum | max (for CGCNN)
+
+data:
+  task: matbench_mp_e_form
+  atom_features: onehot # onehot | pymatgen | embedding
+  val_ratio: 0.1
+  test_ratio: 0.1
+  fold: null            # MatBench fold for official benchmark
+
+training:
+  epochs: 100
+  batch_size: 64
+  lr: 1.0e-3
+  weight_decay: 1.0e-5
+  scheduler: cosine     # cosine | step | none
+  grad_clip: 10.0
+
+system:
+  seed: 42
+  num_workers: 0
+  device: auto          # auto | cpu | cuda | cuda:0
+  log_dir: logs
+  checkpoint_dir: checkpoints

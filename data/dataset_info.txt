@@ -1,0 +1,20 @@
+Dataset: matbench_mp_e_form
+Total samples: 132752
+Columns: ['structure', 'e_form']
+
+dtypes:
+structure     object
+e_form       float64
+dtype: object
+
+Target column: e_form
+Statistics:
+count    132752.000000
+mean         -1.407918
+std           1.163133
+min          -4.612092
+25%          -2.398019
+50%          -1.397115
+75%          -0.431280
+max           2.499550
+Name: e_form, dtype: float64
