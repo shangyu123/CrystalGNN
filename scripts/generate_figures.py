@@ -49,9 +49,13 @@ with torch.no_grad():
         batch = batch.to(device)
         out = model(batch.x, batch.edge_index, batch.edge_attr, batch=batch.batch)
         target = batch.y.unsqueeze(-1).to(device)
-        na = batch.num_atoms.float().unsqueeze(-1).to(device)
-        predictions.extend((out.squeeze(-1) / na.squeeze(-1)).cpu().numpy().flatten())
-        targets.extend((target.squeeze(-1) / na.squeeze(-1)).cpu().numpy().flatten())
+        if "e_form" in "matbench_mp_e_form":
+            na = batch.num_atoms.float().unsqueeze(-1).to(device)
+            predictions.extend((out.squeeze(-1) / na.squeeze(-1)).cpu().numpy().flatten())
+            targets.extend((target.squeeze(-1) / na.squeeze(-1)).cpu().numpy().flatten())
+        else:
+            predictions.extend(out.squeeze(-1).cpu().numpy().flatten())
+            targets.extend(target.squeeze(-1).cpu().numpy().flatten())
 
 predictions = np.array(predictions)
 targets = np.array(targets)

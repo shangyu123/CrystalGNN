@@ -127,6 +127,7 @@ def train_one_epoch(
     criterion: nn.Module,
     device: torch.device,
     task_type: str = "regression",
+    per_atom_target: bool = False,
 ) -> dict:
     """Train for one epoch."""
     model.train()
@@ -149,10 +150,15 @@ def train_one_epoch(
         target = batch.y.to(device)
         if task_type == "regression":
             target = target.unsqueeze(-1) if target.dim() == 1 else target
-            # For formation energy, normalize by num_atoms
-            num_atoms = batch.num_atoms.float().to(device).unsqueeze(-1)
-            out_norm = out.squeeze(-1) / num_atoms.squeeze(-1)
-            target_norm = target.squeeze(-1) / num_atoms.squeeze(-1)
+            if per_atom_target:
+                # Per-atom properties (e.g. formation energy eV/atom)
+                num_atoms = batch.num_atoms.float().to(device).unsqueeze(-1)
+                out_norm = out.squeeze(-1) / num_atoms.squeeze(-1)
+                target_norm = target.squeeze(-1) / num_atoms.squeeze(-1)
+            else:
+                # Bulk properties (e.g. band gap eV)
+                out_norm = out.squeeze(-1)
+                target_norm = target.squeeze(-1)
         else:
             # Classification
             out_norm = out.squeeze(-1)
@@ -182,6 +188,7 @@ def evaluate(
     criterion: nn.Module,
     device: torch.device,
     task_type: str = "regression",
+    per_atom_target: bool = False,
 ) -> dict:
     """Evaluate model."""
     model.eval()
@@ -201,9 +208,13 @@ def evaluate(
         target = batch.y.to(device)
         if task_type == "regression":
             target = target.unsqueeze(-1) if target.dim() == 1 else target
-            num_atoms = batch.num_atoms.float().to(device).unsqueeze(-1)
-            out_norm = out.squeeze(-1) / num_atoms.squeeze(-1)
-            target_norm = target.squeeze(-1) / num_atoms.squeeze(-1)
+            if per_atom_target:
+                num_atoms = batch.num_atoms.float().to(device).unsqueeze(-1)
+                out_norm = out.squeeze(-1) / num_atoms.squeeze(-1)
+                target_norm = target.squeeze(-1) / num_atoms.squeeze(-1)
+            else:
+                out_norm = out.squeeze(-1)
+                target_norm = target.squeeze(-1)
         else:
             out_norm = out.squeeze(-1)
             target_norm = target.squeeze(-1)
@@ -325,17 +336,22 @@ def main():
     logger.info(f"Epochs: {args.epochs} | LR: {args.lr} | Batch: {args.batch_size}")
     logger.info("=" * 60)
 
+    # Determine if target is per-atom (formation energy) or bulk property
+    per_atom_tasks = ["e_form", "perovskites", "glass"]
+    per_atom_target = any(t in args.task for t in per_atom_tasks)
+    logger.info(f"Per-atom normalization: {per_atom_target}")
+
     for epoch in range(1, args.epochs + 1):
         t0 = time.time()
 
         # Train
         train_metrics = train_one_epoch(
-            model, train_loader, optimizer, criterion, device, dataset.task_type
+            model, train_loader, optimizer, criterion, device, dataset.task_type, per_atom_target
         )
 
         # Validate
         val_metrics = evaluate(
-            model, val_loader, criterion, device, dataset.task_type
+            model, val_loader, criterion, device, dataset.task_type, per_atom_target
         )
 
         # Update scheduler
@@ -378,7 +394,7 @@ def main():
     logger.info("Loading best model for test evaluation...")
     ckpt = torch.load(best_ckpt_path, map_location=device, weights_only=False)
     model.load_state_dict(ckpt["model_state_dict"])
-    test_metrics = evaluate(model, test_loader, criterion, device, dataset.task_type)
+    test_metrics = evaluate(model, test_loader, criterion, device, dataset.task_type, per_atom_target)
 
     logger.info(f"Test Results: {format_metrics(test_metrics, 'test')}")
     logger.info(f"Checkpoint saved to: {best_ckpt_path}")

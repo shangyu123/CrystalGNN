@@ -102,8 +102,12 @@ def main():
             )
 
             if dataset.task_type == "regression":
-                num_atoms = batch.num_atoms.float().unsqueeze(-1).to(device)
-                out = out.squeeze(-1) / num_atoms
+                per_atom_tasks = ["e_form", "perovskites", "glass"]
+                if any(t in task_name for t in per_atom_tasks):
+                    num_atoms = batch.num_atoms.float().to(device).unsqueeze(-1)
+                    out = out.squeeze(-1) / num_atoms.squeeze(-1)
+                else:
+                    out = out.squeeze(-1)
             else:
                 out = torch.sigmoid(out.squeeze(-1))
 
