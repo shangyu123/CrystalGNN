@@ -176,7 +176,8 @@ def train_one_epoch(
         all_preds.extend(out_norm.detach().cpu().numpy())
 
     avg_loss = total_loss / len(loader.dataset)
-    metrics = compute_metrics(np.array(all_targets), np.array(all_preds), task_type)
+    y_prob = np.array(all_preds) if task_type == "classification" else None
+    metrics = compute_metrics(np.array(all_targets), np.array(all_preds), task_type, y_prob=y_prob)
 
     return {"loss": avg_loss, **metrics}
 
@@ -225,7 +226,8 @@ def evaluate(
         all_preds.extend(out_norm.cpu().numpy())
 
     avg_loss = total_loss / len(loader.dataset)
-    metrics = compute_metrics(np.array(all_targets), np.array(all_preds), task_type)
+    y_prob = np.array(all_preds) if task_type == "classification" else None
+    metrics = compute_metrics(np.array(all_targets), np.array(all_preds), task_type, y_prob=y_prob)
 
     return {"loss": avg_loss, **metrics}
 
@@ -327,7 +329,7 @@ def main():
     })
 
     # Training loop
-    best_val_mae = float("inf")
+    best_val_score = float("inf") if dataset.task_type == "regression" else float("-inf")
     os.makedirs(args.checkpoint_dir, exist_ok=True)
     best_ckpt_path = os.path.join(args.checkpoint_dir, f"{experiment_name}_best.pt")
 
@@ -375,11 +377,11 @@ def main():
 
         # Save best model
         val_key = "MAE" if dataset.task_type == "regression" else "auc"
-        val_score = val_metrics.get(val_key, float("inf"))
+        val_score = val_metrics.get(val_key, float("inf") if dataset.task_type == "regression" else float("-inf"))
 
-        if (dataset.task_type == "regression" and val_score < best_val_mae) or \
-           (dataset.task_type == "classification" and val_score > best_val_mae):
-            best_val_mae = val_score
+        if (dataset.task_type == "regression" and val_score < best_val_score) or \
+           (dataset.task_type == "classification" and val_score > best_val_score):
+            best_val_score = val_score
             torch.save({
                 "epoch": epoch,
                 "model_state_dict": model.state_dict(),
