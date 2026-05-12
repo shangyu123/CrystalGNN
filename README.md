@@ -47,6 +47,28 @@
 | CrystalGNN (Epoch 1) | 0.0393 | 0.491 | 0.089 | — |
 | CGCNN (Paper, 2018) | 0.039 | — | — | 基准 |
 
+<p align="center">
+  <img src="figures/scatter_pred_vs_actual.png" alt="Formation Energy" width="500"/>
+  <br><em>形成能：预测 vs DFT 散点图（MAE=0.0183 eV/atom, R²=0.869）</em>
+</p>
+
+### 带隙预测（MatBench Benchmark）
+
+| 模型 | Test MAE (eV) | Test R² | Test RMSE | 最佳 Epoch |
+|------|:------------:|:-------:|:---------:|:----------:|
+| **CrystalGNN** | **0.339** | **0.875** | **0.562** | 42 |
+| CGCNN (Paper, 2018) | ~0.214 | — | — | — |
+
+<p align="center">
+  <img src="figures/scatter_bandgap.png" alt="Band Gap" width="500"/>
+  <br><em>带隙：预测 vs DFT 散点图（MAE=0.339 eV, R²=0.875）</em>
+</p>
+
+<p align="center">
+  <img src="figures/error_bandgap.png" alt="Band Gap Error" width="700"/>
+  <br><em>带隙误差分布与分位图（95% 置信区间 ±1.04 eV）</em>
+</p>
+
 ### 学习曲线
 
 <p align="center">
