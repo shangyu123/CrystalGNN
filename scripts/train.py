@@ -99,7 +99,7 @@ def build_model(args, dataset: MatBenchDataset, device: torch.device) -> nn.Modu
     node_dim = dataset.num_atom_features
     edge_dim = dataset.num_edge_features
     task_type = dataset.task_type
-    output_dim = 1 if task_type == "regression" else 2
+    output_dim = 1  # binary classification (BCE) or regression
 
     model_kwargs = dict(
         node_dim=node_dim,
@@ -161,7 +161,7 @@ def train_one_epoch(
                 target_norm = target.squeeze(-1)
         else:
             # Classification
-            out_norm = out.squeeze(-1)
+            out_norm = torch.sigmoid(out.squeeze(-1))
             target_norm = target.squeeze(-1)
 
         loss = criterion(out_norm, target_norm)
@@ -216,7 +216,7 @@ def evaluate(
                 out_norm = out.squeeze(-1)
                 target_norm = target.squeeze(-1)
         else:
-            out_norm = out.squeeze(-1)
+            out_norm = torch.sigmoid(out.squeeze(-1))
             target_norm = target.squeeze(-1)
 
         loss = criterion(out_norm, target_norm)
