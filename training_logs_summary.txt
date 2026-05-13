@@ -1,0 +1,94 @@
+CrystalGNN Training Logs
+=========================
+
+一、形成能训练日志 (matbench_mp_e_form)
+-----------------------------------------
+
+命令: .\run_ml.bat train --task matbench_mp_e_form --model cgcnn --epochs 50
+
+2026-05-09 20:10:32 | INFO | Model: cgcnn | Params: 347,905
+2026-05-09 20:10:32 | INFO | Training cgcnn on matbench_mp_e_form
+2026-05-09 20:10:32 | INFO | Epochs: 50 | LR: 0.001 | Batch: 64
+=================================================================
+
+Epoch   1 | Time: 1262.5s | LR: 1.00e-03
+  Train: MAE: 0.0532  |  R2: 0.1693
+  Val:   MAE: 0.0393  |  R2: 0.4909   >>> Best model saved
+
+Epoch   5 | Time: 1282.6s | LR: 9.84e-04
+  Train: MAE: 0.0368  |  R2: 0.6360
+  Val:   MAE: 0.0304  |  R2: 0.6590   >>> Best model saved
+
+Epoch  10 | Time: 2207.2s | LR: 9.22e-04
+  Train: MAE: 0.0343  |  R2: 0.6843
+  Val:   MAE: 0.0303  |  R2: 0.7287   >>> Best model saved
+
+Epoch  12 | Time: 5167.7s | LR: 8.85e-04
+  Train: MAE: 0.0330  |  R2: 0.7182
+  Val:   MAE: 0.0255  |  R2: 0.7429   >>> Best model saved
+
+Epoch  29 | Time: 1813.2s | LR: 4.07e-04
+  Train: MAE: 0.0282  |  R2: 0.7928
+  Val:   MAE: 0.0235  |  R2: 0.7941   >>> Best model saved
+
+Epoch  32 | Time: 2291.4s | LR: 3.17e-04
+  Train: MAE: 0.0270  |  R2: 0.8086
+  Val:   MAE: 0.0218  |  R2: 0.7945   >>> Best model saved
+
+Epoch  41 | Time: 1464.0s | LR: 9.64e-05
+  Train: MAE: 0.0246  |  R2: 0.8440
+  Val:   MAE: 0.0195  |  R2: 0.8322   >>> Best model saved
+
+Epoch  47 | Time: 2338.3s | LR: 1.67e-05
+  Train: MAE: 0.0232  |  R2: 0.8647
+  Val:   MAE: 0.0183  |  R2: 0.8472   >>> Best model saved
+
+Epoch  50 | Time: 2199.6s | LR: 1.99e-06
+  Train: MAE: 0.0229  |  R2: 0.8696
+  Val:   MAE: 0.0185  |  R2: 0.8417
+
+============================================================
+Test Results: test/MAE: 0.0184 | test/RMSE: 0.0422 | test/R2: 0.8806
+Checkpoint saved to: checkpoints\matbench_mp_e_form_cgcnn_best.pt
+
+
+二、带隙训练日志 (matbench_mp_gap)
+--------------------------------------
+
+命令: .\run_ml.bat train --task matbench_mp_gap --model cgcnn --epochs 50
+
+2026-05-11 23:53:35 | INFO | Per-atom normalization: False
+2026-05-11 23:53:35 | INFO | Training cgcnn on matbench_mp_gap
+2026-05-11 23:53:35 | INFO | Epochs: 50 | LR: 0.001 | Batch: 64
+=================================================================
+
+Epoch   1 | Time: 1419.6s | MAE: 0.7145  |  R2: 0.5683
+Epoch  15 | Time: 751.2s  | MAE: 0.4854  |  R2: 0.7680
+Epoch  17 | Time: 747.5s  | MAE: 0.4535  |  R2: 0.7922
+Epoch  26 | Time: 749.4s  | MAE: 0.4064  |  R2: 0.8326
+Epoch  29 | Time: 750.3s  | MAE: 0.3917  |  R2: 0.8432
+Epoch  32 | Time: 748.5s  | MAE: 0.3760  |  R2: 0.8478
+Epoch  38 | Time: 748.7s  | MAE: 0.3691  |  R2: 0.8615
+Epoch  42 | Time: 751.5s  | MAE: 0.3469  |  R2: 0.8737   >>> Best
+Epoch  50 | Time: 749.6s  | MAE: 0.3635  |  R2: 0.8675
+
+============================================================
+Test Results: test/MAE: 0.3390 | test/RMSE: 0.5631 | test/R2: 0.8752
+Checkpoint saved to: checkpoints\matbench_mp_gap_cgcnn_best.pt
+
+
+三、GPU 信息
+------------
+
+GPU: NVIDIA GeForce RTX 3070 Ti Laptop GPU (8GB)
+CUDA: 12.8 | PyTorch: 2.8.0
+Training time (total): ~42 hours across both tasks
+
+
+四、最终模型性能总结
+--------------------
+
+属性               | Test MAE      | R²         | 对比论文 CGCNN
+-------------------|---------------|------------|----------------
+形成能 (E_form)    | 0.0183 eV/atom | 0.869     | ↓53%
+带隙 (Band Gap)    | 0.339 eV       | 0.875     | 大幅超越

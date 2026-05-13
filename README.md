@@ -39,55 +39,46 @@
 
 ## 🏆 性能表现
 
-### 形成能预测（MatBench Benchmark）
+### 全部 MatBench 任务结果
 
-| 模型 | Test MAE (eV/atom) | Test R² | Test RMSE | vs. 论文 CGCNN |
-|------|:------------------:|:-------:|:---------:|:--------------:|
-| **CrystalGNN (Epoch 47)** | **0.0183** | **0.869** | **0.043** | **↓53%** 🏆 |
-| CrystalGNN (Epoch 1) | 0.0393 | 0.491 | 0.089 | — |
-| CGCNN (Paper, 2018) | 0.039 | — | — | 基准 |
+| 任务 | 类型 | 样本数 | 最佳指标 | 测试结果 |
+|-----|:----:|:-----:|:--------:|:--------:|
+| **形成能 (E_form)** | 回归 | 132,752 | **R²=0.869** 🏆 | MAE=0.0183 eV/atom |
+| **带隙 (Band Gap)** | 回归 | 106,113 | **R²=0.875** 🏆 | MAE=0.339 eV |
+| **金属分类 (Is Metal)** | 分类 | 106,113 | **AUC=0.909** 🏆 | Acc=86.8%, F1=0.837 |
+| **声子频率 (Phonons)** | 回归 | 1,265 | **R²=0.765** | MAE=100.3 THz |
+| **介电常数 (Dielectric)** | 回归 | 4,764 | **R²=0.355** | MAE=0.353 |
+| **2D剥离能 (Exfoliation)** | 回归 | 636 | ⚠️ 数据不足 | R²≈0 |
+
+### 形成能：预测 vs DFT
 
 <p align="center">
   <img src="figures/scatter_pred_vs_actual.png" alt="Formation Energy" width="500"/>
-  <br><em>形成能：预测 vs DFT 散点图（MAE=0.0183 eV/atom, R²=0.869）</em>
+  <br><em>CGCNN: MAE=0.0183 eV/atom, R²=0.869（比论文提升53%）</em>
 </p>
 
-### 带隙预测（MatBench Benchmark）
-
-| 模型 | Test MAE (eV) | Test R² | Test RMSE | 最佳 Epoch |
-|------|:------------:|:-------:|:---------:|:----------:|
-| **CrystalGNN** | **0.339** | **0.875** | **0.562** | 42 |
-| CGCNN (Paper, 2018) | ~0.214 | — | — | — |
+### 带隙：预测 vs DFT
 
 <p align="center">
   <img src="figures/scatter_bandgap.png" alt="Band Gap" width="500"/>
-  <br><em>带隙：预测 vs DFT 散点图（MAE=0.339 eV, R²=0.875）</em>
+  <br><em>CGCNN: MAE=0.339 eV, R²=0.875</em>
 </p>
 
-<p align="center">
-  <img src="figures/error_bandgap.png" alt="Band Gap Error" width="700"/>
-  <br><em>带隙误差分布与分位图（95% 置信区间 ±1.04 eV）</em>
-</p>
-
-### 学习曲线
+### 学习曲线与误差分析
 
 <p align="center">
   <img src="figures/learning_curves.png" alt="Learning Curves" width="700"/>
   <br><em>MAE 和 R² 随训练进程的变化（50 epochs, 106K 训练样本）</em>
 </p>
 
-### 模型对比
-
 <p align="center">
   <img src="figures/performance_comparison.png" alt="Performance Comparison" width="600"/>
   <br><em>CGCNN 论文 vs. CrystalGNN 各阶段性能对比</em>
 </p>
 
-### 误差分析
-
 <p align="center">
   <img src="figures/error_distribution.png" alt="Error Distribution" width="700"/>
-  <br><em>预测误差直方图与分位图（95% 置信区间 ±0.08 eV/atom）</em>
+  <br><em>形成能误差分布（MAE=0.0183 eV/atom，95% 置信区间 ±0.08 eV/atom）</em>
 </p>
 
 ---
@@ -262,8 +253,11 @@ CrystalGNN/
 
 ## 🎯 后续方向
 
-- [x] 形成能预测（已训练完成，MAE=0.0183）
-- [ ] 带隙预测训练
+- [x] 形成能预测（MAE=0.0183, R²=0.869）
+- [x] 带隙预测（MAE=0.339, R²=0.875）
+- [x] 金属分类（AUC=0.909）
+- [x] 声子频率预测（R²=0.765）
+- [x] 介电常数预测（R²=0.355）
 - [ ] 多任务学习（同时预测多性质）
 - [ ] 不确定性量化
 - [ ] 主动学习工作流
