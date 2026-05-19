@@ -258,8 +258,8 @@ CrystalGNN/
 - [x] 金属分类（AUC=0.909）
 - [x] 声子频率预测（R²=0.765）
 - [x] 介电常数预测（R²=0.355）
+- [x] 不确定性量化（Deep Evidential Regression — NIG loss）
 - [ ] 多任务学习（同时预测多性质）
-- [ ] 不确定性量化
 - [ ] 主动学习工作流
 - [ ] Web 演示界面 (Gradio/Streamlit)
 

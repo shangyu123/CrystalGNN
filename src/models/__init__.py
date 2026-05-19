@@ -2,11 +2,13 @@
 from .cgcnn import CGCNN
 from .schnet import SchNet
 from .dimenet import DimeNetPlusPlus
+from .evidential_cgcnn import EvidentialCGCNN
 
 MODEL_REGISTRY = {
     "cgcnn": CGCNN,
     "schnet": SchNet,
     "dimenet": DimeNetPlusPlus,
+    "evidential_cgcnn": EvidentialCGCNN,
 }
 
 
